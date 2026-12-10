@@ -1,0 +1,14 @@
+node_modules/
+out/
+dist/
+native/out/
+native/*/bin/
+native/*/obj/
+.electron-cache/
+shots/*.tmp
+.probe/
+*.log
+.env
+.env.*
+!.env.example
+.gd-tmp/

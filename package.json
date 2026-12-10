@@ -1,0 +1,36 @@
+{
+  "name": "grokdesk",
+  "version": "0.1.0",
+  "description": "Your desktop, with an agent that actually uses it.",
+  "author": "Army161",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.cjs",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "build:input": "dotnet publish native/GrokDesk.Input/GrokDesk.Input.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o native/out",
+    "package": "npm run build:input && electron-vite build && electron-builder --win --x64",
+    "package:dir": "npm run build:input && electron-vite build && electron-builder --win --x64 --dir"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.17",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  }
+}

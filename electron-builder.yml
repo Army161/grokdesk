@@ -1,0 +1,28 @@
+appId: dev.grokdesk.app
+productName: GrokDesk
+copyright: Copyright © 2026 Army161
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  - from: native/out
+    to: input-host
+    filter:
+      - '**/*'
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: GrokDesk-${version}-setup.${ext}
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: GrokDesk
+electronDownload:
+  cache: .electron-cache
