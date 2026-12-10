@@ -196,19 +196,45 @@ gh release create v0.1.0 dist/*.exe --title "GrokDesk v0.1.0" --notes-file CHANG
 
 ## Status board
 
-| Step | State |
-| --- | --- |
-| 0 Prerequisites | ✅ Node 24.22.3, npm 11.13.0, .NET SDK 10.0.301 |
-| 1 Scaffold | ✅ |
-| 2 Contract | ✅ |
-| 3 Input host | ✅ |
-| 4 Main skeleton | ✅ |
-| 5 Design system | ✅ |
-| 6 Shell | ✅ |
-| 7 Chat | ✅ |
-| 8 Capture/preview | ✅ |
-| 9 Agent loop | ✅ |
-| 10 Tasks/workspaces | ✅ |
-| 11 Settings/safety | ✅ |
-| 12 Package | ✅ |
-| 13 Publish | ✅ |
+Verified on the build machine (Windows 11, Node 24.22.3, .NET SDK 10.0.301).
+
+| Step | State | Evidence |
+| --- | --- | --- |
+| 0 Prerequisites | ✅ | Node 24.22.3, npm 11.13.0, .NET SDK 10.0.301 |
+| 1 Scaffold | ✅ | `npm install` → 474 packages |
+| 2 Contract | ✅ | `npm run typecheck` clean |
+| 3 Input host | ✅ **live-tested** | `ping` / `screen.info` (1920×1080 @1×) / `screen.capture` (118ms, 190kB PNG, 1920×1080 32bpp) / cursor move to (960,540) and back, read back correctly / unknown command returns `E_UNKNOWN` |
+| 4 Main skeleton | ✅ | `npm run build` → `out/main/index.cjs` 48.6kB, preload 2.5kB |
+| 5 Design system | ✅ | tokens + 5 screens captured (see `shots/`) |
+| 6 Shell + palette | ✅ | screenshots `ui-home`, `ui-tasks`, `ui-workspaces`, `ui-settings` |
+| 7 Chat | ⚠️ built, not run end-to-end | Needs a real API key; streaming path compiled and typechecked |
+| 8 Capture/preview | ⚠️ host proven, Electron shell not launchable here | see blocker below |
+| 9 Agent loop | ⚠️ built, not run end-to-end | every action is gated + verified in code; requires a model key and a launchable shell |
+| 10 Tasks/workspaces | ✅ | rendered from the store; screenshots |
+| 11 Settings/safety | ✅ | rendered; key save path guarded by `safeStorage.isEncryptionAvailable()` |
+| 12 Package | ✅ `--dir` | `dist/win-unpacked/GrokDesk.exe` 189MB + `resources/input-host/GrokDesk.Input.exe` 107MB; NSIS installer via `npm run package` |
+| 13 Publish | ✅ | <https://github.com/Army161/grokdesk> (public, `master`) |
+
+### Blocker found during step 8
+
+The build machine cannot launch **any** unsigned Electron build:
+
+- Smart App Control is in enforcement (`VerifiedAndReputablePolicyState = 1`, user-mode CI enforced).
+- An enterprise WDAC policy (`{0283ac0f-fff1-49ae-ada1-8a933130cad6}`) rejects unsigned DLL loads;
+  event `3077` records the block.
+- `electron.exe`, `libEGL.dll`, `ffmpeg.dll` and `vk_swiftshader.dll` from npm are all `NotSigned`.
+- Result: the process is terminated before it can log anything (`0x80000003`), for both the app and a
+  trivial Electron probe.
+
+Consequences and how they were handled:
+
+1. The .NET host was switched to a **single-file self-contained publish**, so it loads no separate
+   managed DLL. That change is what made computer use work on this machine at all, and it also
+   removes the need for a .NET runtime on user machines.
+2. The renderer was verified in Chrome via `vite.preview.config.ts` (screenshots in `shots/`), which
+   is why `src/renderer/src/demo.ts` exists — it installs a preview bridge when the Electron IPC is
+   absent.
+3. Shipping on a machine with Smart App Control requires a **code-signed** build
+   (`electron-builder` + `win.certificateFile`, or Azure Trusted Signing). This is documented in
+   `README.md`.
+
